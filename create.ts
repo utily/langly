@@ -29,5 +29,15 @@ export function create(translations: Translations | Translation, language?: isol
 	return result
 }
 function fallback(message: string, ...argument: any[]): string {
-	return argument.length > 0 ? argument.reduce<string>((r, a, i) => r.replace("$" + i, a), message) : message
+	return argument.reduce<string>((result, value, index) => {
+		const placeholder = "$" + index
+		if (!result.includes(placeholder))
+			return result
+		const replacement = typeof value == "object" ? String(value) : value
+		if (replacement == "[object Object]") {
+			console.error("Cannot interpolate an object for " + placeholder)
+			return result.replace(placeholder, "")
+		}
+		return result.replace(placeholder, replacement)
+	}, message)
 }

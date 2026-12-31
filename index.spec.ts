@@ -24,6 +24,19 @@ describe("langly", () => {
 		expect(t("missing")).toEqual("missing")
 		expect(t("missing with $0", 42)).toEqual("missing with 42")
 	})
+	it("reports plain objects without interpolating them", () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => undefined)
+		try {
+			const t = langly.create(translations, "en")
+			expect(t("interpolatedMulti", {}, false)).toEqual("Auto interpolated string containing both  and false.")
+			expect(t("missing with $0", { id: 1 })).toEqual("missing with ")
+			expect(t("missing with $0", { toString: () => "custom" })).toEqual("missing with custom")
+			expect(t("simple", {})).toEqual("A simple message.")
+			expect(error).toHaveBeenCalledTimes(2)
+		} finally {
+			error.mockRestore()
+		}
+	})
 	it("language missing", () => {
 		const t: langly.Translate = langly.create(translations, "sv")
 		expect(t).toBeTruthy()
